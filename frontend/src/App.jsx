@@ -9,7 +9,7 @@ const App = () => {
 
   //Analyze logic
   function handleAnalyze(){
-    console.log(code)
+    console.log("CODE",code)
   }
 
   return (
