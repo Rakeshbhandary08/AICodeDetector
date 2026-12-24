@@ -8,7 +8,7 @@ const llmResponseSchema = z.object({
   reasons: z.array(z.string()),
 });
 
-export async function analyzeWithGroq(code, language) {
+export async function analyzeWithGroq(code) {
   const apiKey = process.env.GROQ_API_KEY;
   const model = process.env.GROQ_MODEL;
 
@@ -23,7 +23,7 @@ export async function analyzeWithGroq(code, language) {
 - Give at most 5 short, specific reasons citing observable patterns in the code.
 - Reply ONLY with valid JSON: { "score": number, "reasons": string[] }`;
 
-  const userPrompt = `Language: ${language}\n\nCode:\n${code}`;
+  const userPrompt = `Code:\n${code}`;
 
   try {
     const response = await fetch(GROQ_URL, {

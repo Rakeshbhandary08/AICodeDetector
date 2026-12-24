@@ -1,1 +1,1 @@
- export const MAX_CHARS=1000;
+ export const MAX_CHARS=5000;

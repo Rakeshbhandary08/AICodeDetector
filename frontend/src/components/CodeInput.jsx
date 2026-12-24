@@ -1,15 +1,15 @@
 import React from 'react'
+import { MAX_CHARS } from '../constants/constants';
 
 const CodeInput = ({value,onChange}) => {
   
-  const MAX_CHARS=1000;
   let chars=value.length;
   const lines=value === " " ? 0 : value.split("\n").length
   const overLimit=chars > MAX_CHARS
 
   return (
     <div>
-        <textarea className='w-full h-80 font-mono text-sm border rounded p-3 resize-y overflow-auto whitespace-pre'
+        <textarea className='no-scrollbar w-full h-80 font-mono text-sm border rounded p-3 resize-y overflow-auto whitespace-pre'
         value={value} onChange={(e)=>onChange(e.target.value)} placeholder='Paste your code here' spellCheck={false}/>
 
         <p className={`text-sm mt-1 ${overLimit ? 'text-red-500' : 'text-gray-500'}`} >
