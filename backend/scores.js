@@ -37,13 +37,14 @@ function calculateHeuristicScore(signals) {
  *   >= 40 -> "Mixed / Edited"
  *   <  40 -> "Likely Human"
  */
+
 function getVerdict(score) {
   // TODO: Return the matching label based on score
   if(score >= 70){
     return "Likely AI-Assisted"
   }
   else if(score >= 40){
-    return 'Mixed/Edited'
+    return 'Mixed / Edited'
   }
   else{
     return "Likely Human"
@@ -79,8 +80,15 @@ function extractReasons(signals, geminiResult = null) {
 function blendScores(heuristicScore, geminiResult = null) {
   // TODO 1: If geminiResult is null (or geminiResult.score isn't a valid number),
   //         just return heuristicScore
+   if(!Number.isFinite(geminiResult?.score)){
+     return heuristicScore
+   }
+    
   // TODO 2: Compute weighted average using HEURISTIC_WEIGHT and GEMINI_WEIGHT
+  const weighted_average=(heuristicScore * HEURISTIC_WEIGHT) + (geminiResult?.score * GEMINI_WEIGHT)
+  
   // TODO 3: Clamp between 0 and 100 and round to nearest integer
+  return Math.round(Math.max(0,Math.min(weighted_average,100)))
 }
 
 /**
@@ -90,9 +98,20 @@ function blendScores(heuristicScore, geminiResult = null) {
  */
 export function calculateScore(signals = [], geminiResult = null) {
   // TODO 1: Compute heuristicScore
+  let heuristicScore=calculateHeuristicScore(signals)
+
   // TODO 2: Compute final score with blendScores(...)
+  let finalScore=blendScores(heuristicScore,geminiResult)
+
   // TODO 3: Compute verdict with getVerdict(...)
+  const verdict=getVerdict(finalScore)
+
   // TODO 4: Collect reasons with extractReasons(...)
+  const reasons=extractReasons(signals,geminiResult)
+
   // TODO 5: Set source to "hybrid" if geminiResult has a valid score, else "heuristics_only"
+  const source = Number.isFinite(geminiResult?.score) ? "hybrid": "heuristics_only";
+
   // TODO 6: Return { score, verdict, reasons, source }
+  return {score:finalScore,verdict,reasons,source}
 }

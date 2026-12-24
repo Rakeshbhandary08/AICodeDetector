@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import { analyzeSchema } from './schemas.js'; //get keeper
 import { normalization } from './normalize.js'; //make it normal to play
+import { detectSignals } from './signals.js';
+import { calculateScore } from './scores.js';
 
 const app=express()
 const PORT=process.env.PORT || 8000
@@ -16,6 +18,7 @@ app.get("/",(req,res)=>{
 //Analyzer logic
 //dummy body = body: { code: 'print(1)', language: 'python' } 
 app.post('/analyze',(req,res)=>{
+
     const result=analyzeSchema.safeParse(req.body)
     console.log("RESULT:",result)
     //If the result is not good
@@ -24,9 +27,13 @@ app.post('/analyze',(req,res)=>{
     }
 
     const {code,language}=result.data
+
     const lines=normalization(code)
 
-    return res.json({language,lines:lines.length})
+    const signals=detectSignals(code)
+    const scoreResult=calculateScore(signals)
+
+    return res.json({language,lines:lines.length,...scoreResult})
 })
 
 app.listen(PORT,()=>{
