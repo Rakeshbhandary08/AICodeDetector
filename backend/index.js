@@ -1,9 +1,12 @@
 import express from 'express';
+import 'dotenv/config'
 import cors from 'cors';
 import { analyzeSchema } from './schemas.js'; //get keeper
 import { normalization } from './normalize.js'; //make it normal to play
 import { detectSignals } from './signals.js';
 import { calculateScore } from './scores.js';
+import { analyzeWithGroq } from './groq.js';
+
 
 const app=express()
 const PORT=process.env.PORT || 8000
@@ -17,7 +20,7 @@ app.get("/",(req,res)=>{
 
 //Analyzer logic
 //dummy body = body: { code: 'print(1)', language: 'python' } 
-app.post('/analyze',(req,res)=>{
+app.post('/analyze',async (req,res)=>{
 
     const result=analyzeSchema.safeParse(req.body)
     console.log("RESULT:",result)
@@ -31,7 +34,8 @@ app.post('/analyze',(req,res)=>{
     const lines=normalization(code)
 
     const signals=detectSignals(code)
-    const scoreResult=calculateScore(signals)
+    const llmResult=await analyzeWithGroq(code,language)
+    const scoreResult=calculateScore(signals,llmResult)
 
     return res.json({language,lines:lines.length,...scoreResult})
 })
