@@ -13,7 +13,7 @@ const CodeInput = ({value,onChange}) => {
         value={value} onChange={(e)=>onChange(e.target.value)} placeholder='Paste your code here' spellCheck={false}/>
 
         <p className={`text-sm mt-1 ${overLimit ? 'text-red-500' : 'text-gray-500'}`} >
-            {lines} lines · {chars} / {MAX_CHARS} characters
+            {lines} {lines === 1 ? "line" : "lines"} · {chars} / {MAX_CHARS} characters
         </p>
 
         {overLimit && (
